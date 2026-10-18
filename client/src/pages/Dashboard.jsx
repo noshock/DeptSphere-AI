@@ -683,13 +683,99 @@ const fetchDocuments = async () => {
 
 
                                             <div className="ai-message-content">
-                                                {message.image && (
+                                                
+                                            {message.image && (
+                                                <div className="ai-generated-image-wrapper">
                                                     <img
                                                         src={`data:${message.image.mimeType};base64,${message.image.data}`}
                                                         alt="AI generated"
                                                         className="ai-generated-image"
                                                     />
-                                                )}
+                                            
+                                                    <a
+                                                        href={`data:${message.image.mimeType};base64,${message.image.data}`}
+                                                        download={`docmitra-ai-image.${message.image.mimeType?.split("/")[1] || "png"}`}
+                                                        className="ai-image-download-button"
+                                                        title="Download image"
+                                                        aria-label="Download generated image"
+                                                    >
+                                                        <svg
+                                                            width="18"
+                                                            height="18"
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth="2"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                        >
+                                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                                            <polyline points="7 10 12 15 17 10" />
+                                                            <line x1="12" y1="15" x2="12" y2="3" />
+                                                        </svg>
+                                                    </a>
+
+<button
+    type="button"
+    className="ai-image-copy-button"
+    title="Copy image"
+    aria-label="Copy generated image"
+onClick={async () => {
+    try {
+        const imageUrl = `data:${message.image.mimeType};base64,${message.image.data}`;
+
+        const response = await fetch(imageUrl);
+        const blob = await response.blob();
+
+        const bitmap = await createImageBitmap(blob);
+        const canvas = document.createElement("canvas");
+
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+
+        const context = canvas.getContext("2d");
+        context.drawImage(bitmap, 0, 0);
+
+        const pngBlob = await new Promise((resolve, reject) => {
+            canvas.toBlob((result) => {
+                if (result) resolve(result);
+                else reject(new Error("PNG conversion failed."));
+            }, "image/png");
+        });
+
+        bitmap.close();
+
+        await navigator.clipboard.write([
+            new ClipboardItem({
+                "image/png": pngBlob,
+            }),
+        ]);
+
+        alert("Image copied successfully!");
+    } catch (error) {
+        console.error("Image copy failed:", error);
+        alert("Unable to copy image. Please try again.");
+    }
+}}
+>
+    <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <rect x="9" y="9" width="13" height="13" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+</button>
+
+                                                </div>
+                                            )}
+
                                             
                                                 {message.content && (
                                                     <ReactMarkdown>

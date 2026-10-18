@@ -9616,3 +9616,61 @@ button.calendar-day:hover {
 .application-thanks {
     font-size: 13px !important;
 }
+
+
+.ai-generated-image-wrapper {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+}
+
+.ai-image-download-button {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #7048e8;
+    border: 1px solid #e5defc;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.ai-image-download-button:hover {
+    background: #f1ebff;
+    transform: translateY(-2px);
+}
+
+.ai-image-download-button svg {
+    display: block;
+}
+
+
+.ai-image-copy-button {
+    position: absolute;
+    right: 56px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #7048e8;
+    border: 1px solid #e5defc;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+}
+
+.ai-image-copy-button:hover {
+    background: #f1ebff;
+}
+
