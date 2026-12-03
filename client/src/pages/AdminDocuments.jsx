@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import { API_ORIGIN } from "../config";
 
 const AdminDocuments = () => {
     const [documents, setDocuments] = useState([]);
@@ -82,7 +83,7 @@ const AdminDocuments = () => {
 
         const url = filePath.startsWith("http")
             ? filePath
-            : `http://localhost:5000/${filePath}`;
+            : `${API_ORIGIN}/${filePath}`;
 
         window.open(url, "_blank", "noopener,noreferrer");
     };

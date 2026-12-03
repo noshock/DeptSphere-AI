@@ -1,6 +1,50 @@
 const Repository = require("../models/Repository");
 const Notification = require("../models/Notification");
 const Faculty = require("../models/Faculty");
+const ReferenceCounter = require("../models/ReferenceCounter");
+
+// Same reference format as Student Forum documents, e.g. IT/SF/2026/119
+const getDepartmentCode = (department = "") => {
+    const normalized = department.trim().toLowerCase();
+
+    if (normalized === "information technology" || normalized === "it") {
+        return "IT";
+    }
+
+    if (normalized === "computer science" || normalized === "cs") {
+        return "CS";
+    }
+
+    return normalized
+        .split(/\s+/)
+        .map((word) => word[0])
+        .join("")
+        .toUpperCase();
+};
+
+const generateReferenceNumber = async (userId, department) => {
+    const year = new Date().getFullYear();
+
+    const counter = await ReferenceCounter.findOneAndUpdate(
+        { faculty: userId, year },
+        { $inc: { sequence: 1 } },
+        { new: true, upsert: true }
+    );
+
+    return `${getDepartmentCode(department)}/SF/${year}/${String(
+        counter.sequence
+    ).padStart(3, "0")}`;
+};
+
+// "even" / "EVEN" -> "Even", as the Repository model expects
+const normalizeTerm = (term = "") => {
+    const value = String(term).trim().toLowerCase();
+    return value.charAt(0).toUpperCase() + value.slice(1);
+};
+
+// So symbols like "(" in a search are matched as plain text
+const escapeRegex = (text = "") =>
+    String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const uploadFile = async (req, res) => {
     try {
@@ -20,22 +64,32 @@ const uploadFile = async (req, res) => {
             });
         }
 
+        const faculty = await Faculty.findById(req.user.id).select(
+            "name department"
+        );
+
+        const finalDepartment = faculty?.department || department;
+
+        const referenceNumber = await generateReferenceNumber(
+            req.user.id,
+            finalDepartment
+        );
+
         const repository = await Repository.create({
             title,
             description,
             subject,
-            department,
+            department: finalDepartment,
             session,
-            term,
-            category,
+            term: normalizeTerm(term),
+            category: category || "Other",
+            referenceNumber,
             fileName: req.file.filename,
             fileUrl: req.file.path,
             fileType: req.file.mimetype,
             uploadedBy: req.user.id,
         });
 if (req.user.role === "faculty") {
-    const faculty = await Faculty.findById(req.user.id).select("name");
-
     const notification = await Notification.create({
         title: "New Document Uploaded",
         message: `${faculty?.name || "Faculty"} uploaded "${title}" — Session ${session}, Term ${term}`,
@@ -45,7 +99,7 @@ if (req.user.role === "faculty") {
     });
 
     console.log("ADMIN NOTIFICATION CREATED:", notification._id);
-}++
+}
         res.status(201).json({
             message: "File uploaded successfully",
             repository,
@@ -177,7 +231,7 @@ const searchFiles = async (req, res) => {
 
         const filter = {
             title: {
-                $regex: title,
+                $regex: escapeRegex(title),
                 $options: "i",
             },
         };

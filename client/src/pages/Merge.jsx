@@ -4,7 +4,8 @@ import api from "../services/api";
 
 const Merge = () => {
     const [searchParams] = useSearchParams();
-    const semester = searchParams.get("semester");
+    const session = searchParams.get("session");
+    const term = searchParams.get("term");
 
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
@@ -64,7 +65,8 @@ Image: ${selectedImage.file.name}
         data.append("description", content);
         data.append("subject", "General");
         data.append("department", "Information Technology");
-        data.append("semester", semester);
+        data.append("session", session);
+        data.append("term", term);
         data.append("category", "Other");
         data.append("file", textFile);
 
@@ -98,12 +100,12 @@ Image: ${selectedImage.file.name}
 
                     <p>
                         Combine written content and an image
-                        for Semester {semester}.
+                        for Session {session} — {term}.
                     </p>
                 </div>
 
                 <div className="semester-badge">
-                    Semester {semester}
+                    Session {session} — {term}
                 </div>
             </div>
 
@@ -215,7 +217,7 @@ Image: ${selectedImage.file.name}
                             <h2>Document Preview</h2>
 
                             <span>
-                                Semester {semester}
+                                Session {session} — {term}
                             </span>
                         </div>
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import { API_ORIGIN } from "../config";
 
 const FacultyManagement = () => {
     const [faculty, setFaculty] = useState([]);
@@ -465,7 +466,7 @@ const filteredFaculty = faculty.filter((member) => {
                                                 <div className="faculty-avatar">
                                                     {member.profilePhoto ? (
                                                         <img
-                                                            src={`http://localhost:5000${member.profilePhoto}`}
+                                                            src={`${API_ORIGIN}${member.profilePhoto}`}
                                                             alt={member.name}
                                                         />
                                                     ) : (

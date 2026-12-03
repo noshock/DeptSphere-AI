@@ -16,7 +16,6 @@ const registerFaculty = async (req, res) => {
     try {
         const {
             name,
-            registrationId,
             email,
             password,
             department,
@@ -27,7 +26,7 @@ const registerFaculty = async (req, res) => {
         const existingFaculty = await Faculty.findOne({
              $or: [
                  { email },
-                 { registrationId }
+                 { employeeId }
              ]
          });
 
@@ -48,9 +47,13 @@ const registerFaculty = async (req, res) => {
             employeeId,
         });
 
+        // Never send the password hash back
+        const facultyResponse = faculty.toObject();
+        delete facultyResponse.password;
+
         res.status(201).json({
             message: "Faculty registered successfully",
-            faculty,
+            faculty: facultyResponse,
         });
 
     } catch (error) {
@@ -88,6 +91,13 @@ const loginFaculty = async (req, res) => {
         if (!isMatch) {
             return res.status(400).json({
                 message: "Invalid password",
+            });
+        }
+
+        // Faculty deactivated by the admin can't log in
+        if (faculty.isActive === false) {
+            return res.status(403).json({
+                message: "Your account has been deactivated. Please contact the admin.",
             });
         }
 

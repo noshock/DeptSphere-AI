@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
+import { API_ORIGIN } from "../config";
 
 const Header = () => {
     const [showProfile, setShowProfile] = useState(false);
@@ -56,7 +57,7 @@ const Header = () => {
     ).length;
 
     const profilePhotoUrl = faculty?.profilePhoto
-        ? `http://localhost:5000${faculty.profilePhoto}`
+        ? `${API_ORIGIN}${faculty.profilePhoto}`
         : null;
 
 const markAllNotificationsRead = async () => {

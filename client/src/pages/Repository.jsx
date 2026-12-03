@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../services/api";
+import { API_ORIGIN } from "../config";
 
 const Repository = () => {
     const [files, setFiles] = useState([]);
@@ -184,7 +185,7 @@ const handleOpenFile = (fileUrl) => {
         .pop();
 
     const fileUrlToOpen =
-        `http://localhost:5000/uploads/${fileName}`;
+        `${API_ORIGIN}/uploads/${fileName}`;
 
     window.open(fileUrlToOpen, "_blank", "noopener,noreferrer");
 };

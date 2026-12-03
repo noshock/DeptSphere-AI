@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
+import { API_ORIGIN } from "../config";
 
 const Profile = () => {
     const [faculty, setFaculty] = useState(null);
@@ -87,7 +88,7 @@ const Profile = () => {
     }
 
     const profilePhotoUrl = faculty.profilePhoto
-        ? `http://localhost:5000${faculty.profilePhoto}`
+        ? `${API_ORIGIN}${faculty.profilePhoto}`
         : null;
 
     return (

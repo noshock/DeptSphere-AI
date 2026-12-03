@@ -1,9 +1,13 @@
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const fs = require("fs");
 const session = require("express-session");
 
 const app = express();
+
+// Render sits behind a proxy; this keeps sessions (CAPTCHA, OTP) working over https
+app.set("trust proxy", 1);
 
 
 app.use(
@@ -63,7 +67,8 @@ app.use(
 
 app.use("/api/captcha", captchaRoutes);
 
-const PORT = 5000;
+// Render (and most hosts) give the port in PORT; locally it stays 5000
+const PORT = process.env.PORT || 5000;
 
 connectDB();
 
@@ -80,9 +85,30 @@ app.use(
     studentForumAIRoutes
 );
 
-app.get("/", (req, res) => {
-    res.send("Welcome to DeptSphere AI Backend");
-});
+// When hosted, the built React app (client/dist) is served from here too,
+// so the whole project runs from one link.
+const clientDist = path.join(__dirname, "..", "client", "dist");
+
+if (fs.existsSync(path.join(clientDist, "index.html"))) {
+    app.use(express.static(clientDist));
+
+    // Any other page (e.g. /repository) loads the React app
+    app.use((req, res, next) => {
+        if (
+            req.method !== "GET" ||
+            req.path.startsWith("/api") ||
+            req.path.startsWith("/uploads")
+        ) {
+            return next();
+        }
+
+        res.sendFile(path.join(clientDist, "index.html"));
+    });
+} else {
+    app.get("/", (req, res) => {
+        res.send("Welcome to DeptSphere AI Backend");
+    });
+}
 
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
