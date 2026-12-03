@@ -6,6 +6,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 const adminMiddleware = require("../middleware/adminMiddleware");
 const Faculty = require("../models/Faculty");
 const multer = require("multer");
+const { storeUploadsInCloud } = require("../services/cloudStorage");
 const path = require("path");
 const fs = require("fs");
 const profilePhotoDir = path.join(__dirname, "../uploads/profile");
@@ -66,6 +67,7 @@ router.put(
     "/profile/photo",
     authMiddleware,
     uploadProfilePhoto.single("profilePhoto"),
+    storeUploadsInCloud,
     async (req, res) => {
         try {
             if (!req.file) {

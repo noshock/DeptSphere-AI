@@ -57,17 +57,18 @@ const handleSaveToRepository = async () => {
             logging: false,
         });
 
-        const imgData = canvas.toDataURL("image/png");
+        const imgData = canvas.toDataURL("image/jpeg", 0.85) // JPEG keeps the PDF small (PNG made ~11 MB files);
 
         const pdf = new jsPDF({
             orientation: "portrait",
             unit: "mm",
             format: "a4",
+            compress: true,
         });
 
         pdf.addImage(
             imgData,
-            "PNG",
+            "JPEG",
             0,
             0,
             210,

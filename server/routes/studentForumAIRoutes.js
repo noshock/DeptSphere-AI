@@ -10,6 +10,7 @@ const {
 
 const authMiddleware = require("../middleware/authMiddleware");
 const upload = require("../middleware/uploadMiddleware");
+const { storeUploadsInCloud } = require("../services/cloudStorage");
 
 router.post(
     "/generate",
@@ -37,6 +38,7 @@ router.post(
     "/save",
     authMiddleware,
     upload.single("file"),
+    storeUploadsInCloud,
     saveDocumentToRepository
 );
 module.exports = router;

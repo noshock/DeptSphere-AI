@@ -1,6 +1,7 @@
 const Repository = require("../models/Repository");
 const Notification = require("../models/Notification");
 const Faculty = require("../models/Faculty");
+const { deleteFromCloud } = require("../services/cloudStorage");
 const ReferenceCounter = require("../models/ReferenceCounter");
 
 // Same reference format as Student Forum documents, e.g. IT/SF/2026/119
@@ -159,6 +160,9 @@ const deleteFile = async (req, res) => {
         if (fs.existsSync(repository.fileUrl)) {
             fs.unlinkSync(repository.fileUrl);
         }
+
+        // Also remove the permanent copy
+        await deleteFromCloud(repository.fileUrl);
 
         await repository.deleteOne();
 

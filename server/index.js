@@ -3,6 +3,7 @@ const cors = require("cors");
 const path = require("path");
 const fs = require("fs");
 const session = require("express-session");
+const { serveFromCloud, isEnabled: cloudEnabled } = require("./services/cloudStorage");
 
 const app = express();
 
@@ -53,6 +54,9 @@ app.use(
         },
     })
 );
+
+// Files missing on this server (Render wipes its disk) come from Cloudinary
+app.use("/uploads", serveFromCloud);
 
 app.use(
     session({
@@ -112,4 +116,5 @@ if (fs.existsSync(path.join(clientDist, "index.html"))) {
 
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
+    console.log(`Cloudinary file storage: ${cloudEnabled ? "ON" : "OFF"}`);
 });

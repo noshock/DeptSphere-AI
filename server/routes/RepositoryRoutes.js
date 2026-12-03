@@ -3,6 +3,7 @@ const router = express.Router();
 
 const authMiddleware = require("../middleware/authMiddleware");
 const upload = require("../middleware/uploadMiddleware");
+const { storeUploadsInCloud } = require("../services/cloudStorage");
 const {
     uploadFile,
     getAllFiles,
@@ -16,6 +17,7 @@ router.post(
     "/upload",
     authMiddleware,
     upload.single("file"),
+    storeUploadsInCloud,
     uploadFile
 );
 
