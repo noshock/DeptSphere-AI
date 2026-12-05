@@ -1,17 +1,9 @@
 const Faculty = require("../models/Faculty");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const nodemailer = require("nodemailer");
 const crypto = require("crypto");
 const PasswordReset = require("../models/PasswordReset");
-
-const emailTransporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-    },
-});
+const { sendEmail } = require("../services/emailService");
 // Forgot password accepts either the Registration ID or the registered email
 const findFacultyByIdOrEmail = (value) => {
     const input = String(value).trim();
@@ -173,8 +165,7 @@ const forgotPassword = async (req, res) => {
             expiresAt: new Date(Date.now() + 10 * 60 * 1000),
         });
 
-        await emailTransporter.sendMail({
-            from: `"DOCMitra AI" <${process.env.EMAIL_USER}>`,
+        await sendEmail({
             to: faculty.email,
             subject: "DOCMitra AI - Password Reset OTP",
             html: `
