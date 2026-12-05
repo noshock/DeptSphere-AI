@@ -127,7 +127,7 @@ const ForgotPassword = () => {
                         <>
                             <h2>Forgot Password?</h2>
                             <p>
-                                Enter your registration ID to reset your password
+                                Enter your registration ID or email to reset your password
                             </p>
                         </>
                     )}
@@ -168,11 +168,11 @@ const ForgotPassword = () => {
                     <form onSubmit={handleSendOtp}>
 
                         <div className="forgot-form-group">
-                            <label>Registration ID</label>
+                            <label>Registration ID or Email</label>
 
                             <input
                                 type="text"
-                                placeholder="Enter your registration ID"
+                                placeholder="Enter your registration ID or email"
                                 value={employeeId}
                                 onChange={(e) =>
                                     setEmployeeId(e.target.value)

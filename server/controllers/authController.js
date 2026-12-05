@@ -12,6 +12,15 @@ const emailTransporter = nodemailer.createTransport({
         pass: process.env.EMAIL_PASS,
     },
 });
+// Forgot password accepts either the Registration ID or the registered email
+const findFacultyByIdOrEmail = (value) => {
+    const input = String(value).trim();
+
+    return Faculty.findOne({
+        $or: [{ employeeId: input }, { email: input.toLowerCase() }],
+    });
+};
+
 const registerFaculty = async (req, res) => {
     try {
         const {
@@ -133,11 +142,11 @@ const forgotPassword = async (req, res) => {
 
         if (!employeeId) {
             return res.status(400).json({
-                message: "Registration ID is required",
+                message: "Registration ID or email is required",
             });
         }
 
-        const faculty = await Faculty.findOne({ employeeId });
+        const faculty = await findFacultyByIdOrEmail(employeeId);
 
         if (!faculty) {
             return res.status(404).json({
@@ -227,9 +236,12 @@ const verifyOtp = async (req, res) => {
             });
         }
 
-        const resetRequest = await PasswordReset.findOne({
-            employeeId,
-        });
+        // The user may have typed their email; the reset is stored by Registration ID
+        const faculty = await findFacultyByIdOrEmail(employeeId);
+
+        const resetRequest = faculty
+            ? await PasswordReset.findOne({ employeeId: faculty.employeeId })
+            : null;
 
         if (!resetRequest) {
             return res.status(400).json({
@@ -274,7 +286,7 @@ const verifyOtp = async (req, res) => {
         }
 
         // OTP verified
-        req.session.passwordResetEmployeeId = employeeId;
+        req.session.passwordResetEmployeeId = faculty.employeeId;
         req.session.passwordResetVerified = true;
 
         await req.session.save();
